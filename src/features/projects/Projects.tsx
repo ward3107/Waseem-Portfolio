@@ -220,8 +220,6 @@ const Projects: React.FC = () => {
 
   // Reset flipped card whenever the filter changes so users don't see a flipped
   // card after switching categories.
-  useEffect(() => setFlippedId(null), [filter]);
-
   const { projects: localizedProjects } = useProjects();
 
   const filteredProjects = filter === 'All'
