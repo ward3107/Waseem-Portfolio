@@ -128,7 +128,7 @@ export const ar: Record<string, string> = {
     projects_filter_ai: "ذكاء اصطناعي",
     projects_filter_mobile: "موبايل",
     projects_filter_wordpress: "WordPress",
-    projects_hint: "انقر للقلب",
+    projects_hint: "اختر لعرض تفاصيل المشروع",
     projects_details: "تفاصيل",
     projects_demo: "زيارة الموقع",
     projects_code: "كود",
