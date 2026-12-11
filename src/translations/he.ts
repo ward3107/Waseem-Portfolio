@@ -128,7 +128,7 @@ export const he: Record<string, string> = {
     projects_filter_ai: "AI",
     projects_filter_mobile: "מובייל",
     projects_filter_wordpress: "WordPress",
-    projects_hint: "לחץ להיפוך",
+    projects_hint: "לחצו לצפייה בפרויקט",
     projects_details: "פרטים",
     projects_demo: "צפייה באתר",
     projects_code: "קוד",
