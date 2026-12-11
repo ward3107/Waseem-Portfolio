@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ExternalLink, Github, Hand } from 'lucide-react';
+import { ExternalLink, Github } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { usePrefersReducedMotion } from '@/shared/hooks/usePrefersReducedMotion';
@@ -16,113 +16,180 @@ type FilterKey = string;
 
 type ProjectCardProps = {
   project: Project;
-  isFlipped: boolean;
-  toggleFlip: () => void;
   prefersReducedMotion: boolean;
   t: (key: string) => string;
+  onSelect: () => void;
 };
 
 const ProjectCard: React.FC<ProjectCardProps> = ({
   project,
-  isFlipped,
-  toggleFlip,
   prefersReducedMotion,
   t,
-}) => {
+  onSelect,
+}) => (
+  <motion.button
+    type="button"
+    initial={prefersReducedMotion ? false : { opacity: 0.72, y: 16 }}
+    whileInView={{ opacity: 1, y: 0 }}
+    viewport={{ once: true, amount: 0.05 }}
+    transition={{ duration: prefersReducedMotion ? 0 : 0.55, ease: [0.22, 1, 0.36, 1] }}
+    onClick={onSelect}
+    className="group flex h-[28rem] w-full flex-col overflow-hidden rounded-3xl border border-slate-100 bg-white text-start shadow-xl transition-shadow hover:shadow-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-purple focus-visible:ring-offset-2 dark:border-slate-800 dark:bg-slate-900"
+    aria-label={`${project.title}. ${t('projects_hint')}`}
+  >
+    <div className="relative h-56 w-full shrink-0 overflow-hidden bg-slate-200 dark:bg-slate-800">
+      <img
+        src={project.image}
+        alt={project.title}
+        loading="lazy"
+        decoding="async"
+        width="600"
+        height="400"
+        onError={(e) => {
+          const img = e.currentTarget;
+          if (img.src.indexOf('data:') !== 0) {
+            img.src = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 400'><rect width='600' height='400' fill='%23483AA0'/><text x='50%25' y='50%25' fill='white' font-family='sans-serif' font-size='32' text-anchor='middle' dominant-baseline='middle'>Project preview</text></svg>";
+          }
+        }}
+        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+      />
+      <span className="absolute bottom-4 start-4 rounded-full border border-white/30 bg-slate-950/75 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-sm">
+        {project.category}
+      </span>
+    </div>
+
+    <div className="flex min-h-0 flex-1 flex-col p-6">
+      <h3 className="text-2xl font-bold text-slate-900 dark:text-white">{project.title}</h3>
+      <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+        {project.description}
+      </p>
+      <span className="mt-auto flex items-center pt-5 text-sm font-bold text-brand-blue">
+        {t('projects_details')} <ExternalLink size={14} className="ms-1" />
+      </span>
+    </div>
+  </motion.button>
+);
+
+type ProjectDetailsModalProps = {
+  project: Project;
+  dir: string;
+  t: (key: string) => string;
+  onClose: () => void;
+};
+
+const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({ project, dir, t, onClose }) => {
+  const images = Array.from(new Set([project.image, ...(project.screenshots ?? [])].filter(Boolean)));
+  const [activeImage, setActiveImage] = useState(0);
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [onClose]);
+
+  const moveImage = (step: number) => {
+    setActiveImage((current) => (current + step + images.length) % images.length);
+  };
+
   return (
-    <motion.div
-      initial={prefersReducedMotion ? false : { opacity: 0.72, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.05 }}
-      transition={{ duration: prefersReducedMotion ? 0 : 0.55, ease: [0.22, 1, 0.36, 1] }}
-      role="button"
-      tabIndex={0}
-      aria-pressed={isFlipped}
-      aria-label={`${project.title}. ${t('projects_hint')}`}
-      onClick={toggleFlip}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          toggleFlip();
-        }
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm sm:p-8"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
       }}
-      className="group h-[28rem] w-full [perspective:1000px] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-purple focus-visible:ring-offset-2 rounded-3xl"
     >
-      <div className={`relative h-full w-full [transform-style:preserve-3d] ${prefersReducedMotion ? '' : 'transition-transform duration-700'} ${isFlipped ? '[transform:rotateY(180deg)]' : ''}`}>
-        {/* Front */}
-        <div className="absolute inset-0 flex h-full w-full flex-col rounded-3xl bg-white dark:bg-slate-900 shadow-xl border border-slate-100 dark:border-slate-800 overflow-hidden [backface-visibility:hidden]">
-
-          {/* Image Container */}
-          <div className="relative h-48 w-full shrink-0">
-            <div className="absolute inset-0 bg-slate-900/10 group-hover:bg-transparent transition-colors z-10"></div>
-            <img
-              src={project.image}
-              alt={project.title}
-              loading="lazy"
-              decoding="async"
-              width="600"
-              height="400"
-              onError={(e) => {
-                const img = e.currentTarget;
-                if (img.src.indexOf('data:') !== 0) {
-                  img.src = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 400'><rect width='600' height='400' fill='%23483AA0'/><text x='50%25' y='50%25' fill='white' font-family='sans-serif' font-size='32' text-anchor='middle' dominant-baseline='middle'>Project image coming soon</text></svg>";
-                }
-              }}
-              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
-            />
-
-            {/* Mobile Hint - Visible on Mobile & Tablet (hidden on large desktops) */}
-            <div className="lg:hidden absolute top-4 right-4 z-20 flex items-center gap-2 bg-black/70 backdrop-blur-sm text-white text-[11px] font-bold px-3 py-1.5 rounded-full border border-white/20 shadow-lg">
-              <Hand size={12} className="text-brand-gold" />
-              <span>{t('projects_hint')}</span>
-            </div>
-          </div>
-
-          <div className="p-6 relative min-h-0 flex flex-1 flex-col">
-            <div className="flex justify-between items-start mb-2">
-              <span className="text-xs font-bold text-brand-purple bg-brand-purple/5 border border-brand-purple/10 px-3 py-1 rounded-full uppercase tracking-wide">
-                {project.category}
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="project-dialog-title"
+        dir={dir}
+        className="relative grid max-h-[92vh] w-full max-w-6xl overflow-y-auto rounded-3xl bg-white shadow-2xl dark:bg-slate-900 lg:grid-cols-[1.2fr_0.8fr]"
+      >
+        <div className="relative min-h-[260px] bg-slate-100 dark:bg-slate-800 sm:min-h-[420px]">
+          <img
+            src={images[activeImage]}
+            alt={project.title}
+            className="absolute inset-0 h-full w-full object-contain"
+          />
+          {images.length > 1 && (
+            <>
+              <button
+                type="button"
+                aria-label={t('projects_previous_image')}
+                onClick={() => moveImage(-1)}
+                className="absolute start-4 top-1/2 -translate-y-1/2 rounded-full bg-slate-950/75 px-4 py-3 text-white shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >‹</button>
+              <button
+                type="button"
+                aria-label={t('projects_next_image')}
+                onClick={() => moveImage(1)}
+                className="absolute end-4 top-1/2 -translate-y-1/2 rounded-full bg-slate-950/75 px-4 py-3 text-white shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >›</button>
+              <span aria-live="polite" className="absolute bottom-4 start-4 rounded-full bg-slate-950/75 px-3 py-1 text-xs text-white">
+                {activeImage + 1} / {images.length}
               </span>
-            </div>
-            <h3 className="text-2xl font-bold mt-2 text-slate-900 dark:text-white">{project.title}</h3>
-            <p className="text-slate-600 dark:text-slate-400 mt-2 text-sm line-clamp-2 leading-relaxed">
-              {project.description}
-            </p>
-            <div className="mt-auto pt-4 flex items-center text-brand-blue font-bold text-sm">
-              {t('projects_details')} <ExternalLink size={14} className="ms-1" />
-            </div>
-          </div>
+            </>
+          )}
         </div>
 
-        {/* Back */}
-        <div className="absolute inset-0 h-full w-full rounded-3xl bg-slate-900 p-8 text-white [transform:rotateY(180deg)] [backface-visibility:hidden] flex flex-col justify-between shadow-2xl border border-slate-800">
-          <div>
-            <h3 className="text-2xl font-bold mb-4 text-brand-gold">{project.title}</h3>
-            <div className="w-12 h-1 bg-brand-purple mb-6 rounded-full"></div>
-            <p className="text-slate-300 text-sm mb-6 leading-relaxed">
-              {project.description}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {project.tech.map((label) => (
-                <span key={label} className="text-xs border border-slate-700 px-3 py-1.5 rounded-lg text-slate-300 bg-slate-800/50">
-                  {label}
-                </span>
-              ))}
-            </div>
+        <div className="flex flex-col p-7 sm:p-10">
+          <div className="mb-8 flex items-start justify-between gap-4">
+            <span className="rounded-full bg-brand-purple/10 px-3 py-1.5 text-xs font-bold text-brand-purple">
+              {project.category}
+            </span>
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-full px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-purple dark:text-slate-300 dark:hover:bg-slate-800"
+            >{t('projects_close')}</button>
           </div>
 
-          <div className="flex gap-4 mt-6">
+          <h2 id="project-dialog-title" className="text-3xl font-black leading-tight text-slate-950 dark:text-white sm:text-4xl">
+            {project.title}
+          </h2>
+          <p className="mt-5 text-base leading-7 text-slate-600 dark:text-slate-300">
+            {project.description}
+          </p>
+
+          <div className="mt-7 flex flex-wrap gap-2">
+            {project.tech.map((label) => (
+              <span key={label} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 dark:border-slate-700 dark:text-slate-300">
+                {label}
+              </span>
+            ))}
+          </div>
+
+          {images.length > 1 && (
+            <div className="mt-7 flex gap-3 overflow-x-auto pb-1" aria-label={t('projects_gallery')}>
+              {images.map((image, index) => (
+                <button
+                  key={image}
+                  type="button"
+                  onClick={() => setActiveImage(index)}
+                  aria-label={`${t('projects_gallery')} ${index + 1}`}
+                  aria-pressed={activeImage === index}
+                  className={`h-16 w-24 shrink-0 overflow-hidden rounded-lg border-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-purple ${activeImage === index ? 'border-brand-purple' : 'border-transparent'}`}
+                >
+                  <img src={image} alt="" className="h-full w-full object-cover" />
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div className="mt-auto flex flex-wrap gap-3 pt-9">
             {safeHref(project.link) && (
               <a
                 href={safeHref(project.link)}
                 target="_blank"
                 rel="noopener noreferrer"
-                // Keep the back-face links out of the tab order until the
-                // card is actually flipped — otherwise keyboard focus
-                // lands on links that are rotated out of view.
-                tabIndex={isFlipped ? 0 : -1}
-                onClick={(e) => e.stopPropagation()}
-                className="flex-1 flex items-center justify-center gap-2 py-3 bg-brand-purple rounded-xl hover:bg-brand-purpleLight transition-colors font-bold text-sm shadow-lg shadow-brand-purple/20 transform hover:-translate-y-1"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-purple px-5 py-3 font-bold text-white shadow-lg shadow-brand-purple/20 transition-transform hover:-translate-y-0.5"
               >
                 <ExternalLink size={16} /> {t('projects_demo')}
               </a>
@@ -132,31 +199,27 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                 href={safeHref(project.github)}
                 target="_blank"
                 rel="noopener noreferrer"
-                tabIndex={isFlipped ? 0 : -1}
-                onClick={(e) => e.stopPropagation()}
-                className="flex-1 flex items-center justify-center gap-2 py-3 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors font-bold text-sm transform hover:-translate-y-1"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-100 px-5 py-3 font-bold text-slate-900 transition-colors hover:bg-slate-200 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700"
               >
                 <Github size={16} /> {t('projects_code')}
               </a>
             )}
           </div>
         </div>
-      </div>
-    </motion.div>
+      </section>
+    </div>
   );
 };
 
 const Projects: React.FC = () => {
   const { t, dir, language } = useLanguage();
   const [filter, setFilter] = useState<FilterKey>('All');
-  const [flippedId, setFlippedId] = useState<string | null>(null);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
   const prefersReducedMotion = usePrefersReducedMotion();
 
   // Reset flipped card whenever the filter changes so users don't see a flipped
   // card after switching categories.
-  useEffect(() => setFlippedId(null), [filter]);
-
   const { projects: localizedProjects } = useProjects();
 
   const filteredProjects = filter === 'All'
@@ -251,13 +314,21 @@ const Projects: React.FC = () => {
             <ProjectCard
               key={project.id}
               project={project}
-              isFlipped={flippedId === project.id}
-              toggleFlip={() => setFlippedId(prev => prev === project.id ? null : project.id)}
               prefersReducedMotion={prefersReducedMotion}
               t={t}
+              onSelect={() => setSelectedProject(project)}
             />
           ))}
         </div>
+
+        {selectedProject && (
+          <ProjectDetailsModal
+            project={selectedProject}
+            dir={dir}
+            t={t}
+            onClose={() => setSelectedProject(null)}
+          />
+        )}
       </div>
     </section>
   );
