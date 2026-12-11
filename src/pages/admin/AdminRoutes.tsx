@@ -4,6 +4,8 @@ import SectionSkeleton from '@/shared/ui/SectionSkeleton';
 import { AdminAuthProvider } from '@/contexts/AdminAuthContext';
 import RequireAuth from '@/features/admin/RequireAuth';
 import LoginPage from './LoginPage';
+import ForgotPasswordPage from './ForgotPasswordPage';
+import ResetPasswordPage from './ResetPasswordPage';
 import MfaPage from './MfaPage';
 import AdminDashboard from './AdminDashboard';
 
@@ -32,6 +34,8 @@ const AdminRoutes: React.FC = () => (
     <Suspense fallback={<SectionSkeleton />}>
       <Routes>
         <Route path="login" element={<LoginPage />} />
+        <Route path="forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="reset-password" element={<ResetPasswordPage />} />
         {/* /admin/mfa sits outside RequireAuth so it can host both the
             login-time challenge (aal1 → aal2) and the enrollment flow
             without a redirect loop. It gates itself on `user` inside. */}

@@ -86,6 +86,11 @@ const LoginPage: React.FC = () => {
         >
           {busy ? 'Signing in…' : 'Sign in'}
         </button>
+        <div className="text-center">
+          <Link to="/admin/forgot-password" className="text-sm text-gray-300 underline underline-offset-4 hover:text-white">
+            Forgot password?
+          </Link>
+        </div>
       </form>
 
       {/* Escape hatch: without this the login page is a dead end for
