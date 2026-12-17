@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Blocks,
-  Calculator,
   BookOpen,
   Images,
   PanelsTopLeft,
@@ -26,7 +25,6 @@ import { useLocation } from 'react-router-dom';
 
 const NAV_ICONS: Record<string, LucideIcon> = {
   '/#what-i-do': Blocks,
-  '/#quote-builder': Calculator,
   '/#ai-automation': Bot,
   '/#about': UserRound,
   '/#projects': Briefcase,
