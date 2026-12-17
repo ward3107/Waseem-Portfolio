@@ -18,11 +18,11 @@ describe('locale entry links', () => {
   it('opens an English accessibility statement without redirecting to the homepage', () => {
     expect(resolveEntry('/accessibility?lang=en')).toEqual({ redirect: undefined, language: 'en', direction: 'ltr' });
   });
-  it('preserves the Arabic calculator destination', () => {
+  it('preserves the Arabic locale on the legacy plan entry', () => {
     expect(resolveEntry('/plan?lang=ar')).toEqual({ redirect: undefined, language: 'ar', direction: 'rtl' });
   });
-  it('keeps the classic preference and quote deep link when normalizing a home locale', () => {
-    expect(resolveEntry('/?lang=en&classic=1#quote-builder').redirect).toBe('/en/?classic=1#quote-builder');
+  it('keeps the classic preference and section link when normalizing a home locale', () => {
+    expect(resolveEntry('/?lang=en&classic=1#contact').redirect).toBe('/en/?classic=1#contact');
   });
   it('removes only the locale query when returning to Hebrew', () => {
     expect(resolveEntry('/en/?lang=he&classic=1').redirect).toBe('/?classic=1');

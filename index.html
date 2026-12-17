@@ -26,14 +26,12 @@
         } catch (e) {}
       })();
     </script>
-    <!-- Most old section hashes still reset to the top. Keep the new quote
-         builder hash for shared links: the router waits for its lazy homepage
-         section, then scrolls there. Restore position manually meanwhile. -->
+    <!-- Reset old section hashes on a full load; the app owns scroll restoration. -->
     <script>
       (function () {
         try {
           if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-          if (window.location.hash && window.location.hash !== '#quote-builder') {
+          if (window.location.hash) {
             history.replaceState(null, '', window.location.pathname + window.location.search);
           }
         } catch (e) {}
@@ -367,9 +365,7 @@
     }
     </script>
 
-    <!-- Service #1 — Small-business website launch (the 1,150 ₪ base scope). Standalone
-         so Google can surface this as its own answer for "בניית אתר לעסק קטן"
-         and "بناء موقع لنشاط تجاري صغير". Priced offer gives price rich results. -->
+    <!-- Service #1 — Small-business website launch. -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -377,7 +373,7 @@
       "@id": "https://www.vasia.dev/#service-small-business",
       "serviceType": "Small Business Website Design",
       "name": "Small-Business Website Launch",
-      "description": "Small-business website base package: one page and one language, client-supplied content and two revision rounds. Includes mobile adaptation, basic on-page SEO and WhatsApp contact. Additional pages and languages are priced in the project calculator. Hosting, domain and paid licenses are excluded.",
+      "description": "Small-business website base package: one page and one language, client-supplied content and two revision rounds. Includes mobile adaptation, basic on-page SEO and WhatsApp contact. Hosting, domain and paid licenses are excluded.",
       "provider": {
         "@id": "https://www.vasia.dev/#localbusiness"
       },
@@ -422,14 +418,6 @@
       "audience": {
         "@type": "BusinessAudience",
         "audienceType": "Small businesses, freelancers, family businesses, restaurants, clinics"
-      },
-      "offers": {
-        "@type": "Offer",
-        "price": "1150",
-        "priceCurrency": "ILS",
-        "availability": "https://schema.org/InStock",
-        "priceValidUntil": "2026-12-31",
-        "url": "https://www.vasia.dev/#quote-builder"
       }
     }
     </script>
