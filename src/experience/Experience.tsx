@@ -15,7 +15,6 @@ import VideosOverlay from './chapters/VideosOverlay';
 import ContactOverlay from './chapters/ContactOverlay';
 import SocialMediaSection from '@/features/social-media/SocialMediaSection';
 import { scrollStore } from './scrollStore';
-import InlineQuoteSection from '@/features/quote/InlineQuoteSection';
 
 // Maps a storyboard chapter id to its DOM overlay. Handled separately: chapter
 // 1 (hero) owns the page's single <h1>; projects has a dedicated showcase.
@@ -144,7 +143,6 @@ const Experience: React.FC = () => {
           const sectionId = chapter.anchor ? chapter.anchor.replace(/^#/, '') : chapter.id;
           return (
             <React.Fragment key={chapter.id}>
-            {chapter.id === 'contact' && <InlineQuoteSection />}
             <section
               id={sectionId}
               aria-label={chapter.label}
