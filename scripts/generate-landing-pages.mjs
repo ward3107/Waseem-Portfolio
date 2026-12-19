@@ -15,6 +15,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { ARTICLES } from './blog-content.mjs';
+import { haifaCss, haifaHero, haifaProjects, haifaScript } from './haifa-portfolio.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const publicDir = resolve(__dirname, '..', 'public');
@@ -505,6 +506,7 @@ const CSS = `
 
 const page = (city, lang) => {
   const s = T[lang];
+  const showHaifaWork = city.slug === 'web-design-haifa' && lang === 'he';
   const c = city[lang];
   const cityName = city.name[lang];
   const url = cityUrl(city, lang);
@@ -561,7 +563,7 @@ ${JSON.stringify(breadcrumbJsonLd(city, lang), null, 2)}
 ${JSON.stringify(faqJsonLd(city, lang), null, 2)}
   </script>
 
-  <style>${CSS}</style>
+  <style>${CSS}${showHaifaWork ? haifaCss : ''}</style>${showHaifaWork ? haifaScript : ''}
 </head>
 <body>
   <header class="wrap">
@@ -575,16 +577,19 @@ ${JSON.stringify(faqJsonLd(city, lang), null, 2)}
   </header>
 
   <main>
-    <section class="hero wrap">
-      <span class="badge">${esc(s.badge(cityName))}</span>
+    <section class="hero wrap${showHaifaWork ? ' haifa-hero' : ''}">
+      ${showHaifaWork ? '<div>' : ''}<span class="badge">${esc(s.badge(cityName))}</span>
       <h1>${esc(heroPrefix)}<span class="grad">${esc(cityName)}</span></h1>
-      <p class="lead">${esc(c.lead)}</p>
+      <p class="lead">${esc(showHaifaWork ? 'אתרים וחנויות לעסקים בחיפה ובצפון. עיצוב אישי, חוויית שימוש נוחה בנייד ודרך ברורה ללקוחות ליצור קשר.' : c.lead)}</p>
       <div class="cta-row">
         <a class="btn btn-primary" href="${wa}" target="_blank" rel="noopener">${esc(s.heroBtn)}</a>
-        <a class="btn btn-ghost" href="${SITE}/projects">${esc(s.viewWork)}</a>
-      </div>
+        <a class="btn btn-ghost" href="${showHaifaWork ? '#featured-work' : `${SITE}/projects`}">${esc(s.viewWork)}</a>
+      </div>${showHaifaWork ? `</div>
+      ${haifaHero}` : ''}
     </section>
-
+${showHaifaWork ? `
+    ${haifaProjects}
+` : ''}
     <section class="wrap">
       <h2>${esc(s.servicesTitle(cityName))}</h2>
       <div class="grid">
