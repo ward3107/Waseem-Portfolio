@@ -26,7 +26,7 @@ describe('curated portfolio projects', () => {
   it('includes the approved projects while preserving the original portfolio', () => {
     const projects = getRequiredPortfolioProjects(t);
     expect(projects.map((project) => project.id)).toEqual(curatedIds);
-    expect(projects[0].link).toBe('https://wordpress-woocommerce-mova.vercel.app/');
+    expect(projects[0].link).toBe('https://wordpress-woocommerce-mova.wasya92.workers.dev/');
     expect(projects[0].github).toBe('https://github.com/ward3107/WordPress-WooCommerce-MOVA');
     expect(getLocalizedProjects(t).map((project) => project.id)).toEqual([
       ...curatedIds, 'souvlaki', 'seatai', 'law-office', 'shokha', 'vocaband',
@@ -46,7 +46,7 @@ describe('curated portfolio projects', () => {
 
   it('lists verified public Netlify demos without replacing the separate WordPress project', () => {
     const projects = getRequiredPortfolioProjects(t);
-    expect(projects[0].link).toBe('https://wordpress-woocommerce-mova.vercel.app/');
+    expect(projects[0].link).toBe('https://wordpress-woocommerce-mova.wasya92.workers.dev/');
     for (const [id, host] of [
       ['nacre-ocean-atelier', 'nacre-ocean-atelier'],
       ['frame-video-learning', 'lucky-licorice-86816e'],
@@ -72,6 +72,31 @@ describe('curated portfolio projects', () => {
       remoteProject,
     ], required);
     expect(merged.map((project) => project.id)).toEqual([...curatedIds, 'remote-project']);
+  });
+
+  it('uses verified Cloudflare destinations and filters stale CMS aliases', () => {
+    const required = getRequiredPortfolioProjects(t);
+    const migrations = [
+      ['mova-motion-store', 'wordpress-woocommerce-mova.vercel.app', 'https://wordpress-woocommerce-mova.wasya92.workers.dev/'],
+      ['liman-hadha', 'liman-hadha.vercel.app', 'https://liman-hadha.wasya92.workers.dev/'],
+      ['jalal-opticare', 'opti-jalal.vercel.app', 'https://optijalal.wasya92.workers.dev/'],
+      ['bathline', 'bathline.vercel.app', 'https://bathline.pages.dev/'],
+      ['ragad-kindergarten', 'ragadkindergarten.vercel.app', 'https://ragadkindergarten.wasya92.workers.dev/'],
+      ['cybersecurity-course', 'sybersecurity-course.vercel.app', 'https://sybersecurity-course.wasya92.workers.dev/'],
+      ['habeeb-farah', 'habeebfarah.vercel.app', 'https://habib.wasya92.workers.dev/'],
+      ['adan-center', 'adan-eight.vercel.app', 'https://adan.wasya92.workers.dev/'],
+      ['classflow-studio', 'classflow-studio.vercel.app', undefined],
+    ] as const;
+    const oldRows = migrations.map(([id, host]) => ({
+      ...remoteProject, id: `old-${id}`, link: `https://${host}/?lang=he`,
+    }));
+    const merged = mergeRequiredPortfolioProjects([...oldRows, remoteProject], required);
+    expect(merged.map((project) => project.id)).toEqual([...curatedIds, 'remote-project']);
+    for (const [id, , link] of migrations) {
+      expect(merged.find((project) => project.id === id)?.link).toBe(link);
+    }
+    expect(merged.find((project) => project.id === 'careerconnect')?.link)
+      .toBe('https://habeeb1.vercel.app/');
   });
 
   it('uses the verified live Greek Souvlaki site for an older CMS row', () => {

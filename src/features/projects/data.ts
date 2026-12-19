@@ -72,7 +72,7 @@ export const getRequiredPortfolioProjects = (
     description: t('project_mova_desc'),
     image: '/assets/projects/mova/cover.jpg',
     tech: ['WordPress', 'WooCommerce', 'JavaScript', 'Three.js'],
-    link: 'https://wordpress-woocommerce-mova.vercel.app/',
+    link: 'https://wordpress-woocommerce-mova.wasya92.workers.dev/',
     github: 'https://github.com/ward3107/WordPress-WooCommerce-MOVA',
   },
   {
@@ -128,7 +128,7 @@ export const getRequiredPortfolioProjects = (
     description: t('project_liman_desc'),
     image: '/assets/projects/vercel/liman.webp',
     tech: ['Web', 'Arabic', 'Education'],
-    link: 'https://liman-hadha.vercel.app/',
+    link: 'https://liman-hadha.wasya92.workers.dev/',
   },
   {
     id: 'land-of-jesus',
@@ -146,7 +146,7 @@ export const getRequiredPortfolioProjects = (
     description: t('project_classflow_desc'),
     image: '/assets/projects/vercel/classflow.webp',
     tech: ['Next.js', 'Multilingual', 'Education'],
-    link: 'https://classflow-studio.vercel.app/',
+    // No public link until the Cloudflare deployment renders successfully.
   },
   {
     id: 'jalal-opticare',
@@ -155,7 +155,7 @@ export const getRequiredPortfolioProjects = (
     description: t('project_opti_desc'),
     image: '/assets/projects/vercel/opti-jalal.webp',
     tech: ['Next.js', 'Multilingual', 'Web'],
-    link: 'https://opti-jalal.vercel.app/',
+    link: 'https://optijalal.wasya92.workers.dev/',
   },
   {
     id: 'bathline',
@@ -164,7 +164,7 @@ export const getRequiredPortfolioProjects = (
     description: t('project_bathline_desc'),
     image: '/assets/projects/vercel/bathline.webp',
     tech: ['Web', 'Multilingual', 'Calculator'],
-    link: 'https://bathline.vercel.app/',
+    link: 'https://bathline.pages.dev/',
   },
   {
     id: 'ragad-kindergarten',
@@ -173,7 +173,7 @@ export const getRequiredPortfolioProjects = (
     description: t('project_ragad_desc'),
     image: '/assets/projects/vercel/ragad.webp',
     tech: ['Web', 'Multilingual'],
-    link: 'https://ragadkindergarten.vercel.app/',
+    link: 'https://ragadkindergarten.wasya92.workers.dev/',
   },
   {
     id: 'cybersecurity-course',
@@ -182,7 +182,7 @@ export const getRequiredPortfolioProjects = (
     description: t('project_cyber_course_desc'),
     image: '/assets/projects/vercel/cyber-course.webp',
     tech: ['Web', 'Arabic', 'Education'],
-    link: 'https://sybersecurity-course.vercel.app/',
+    link: 'https://sybersecurity-course.wasya92.workers.dev/',
   },
   {
     id: 'careerconnect',
@@ -200,7 +200,7 @@ export const getRequiredPortfolioProjects = (
     description: t('project_habeeb_farah_desc'),
     image: '/assets/projects/vercel/habeeb-farah.webp',
     tech: ['Next.js', 'Multilingual', 'Web'],
-    link: 'https://habeebfarah.vercel.app/',
+    link: 'https://habib.wasya92.workers.dev/',
   },
   {
     id: 'adan-center',
@@ -209,7 +209,7 @@ export const getRequiredPortfolioProjects = (
     description: t('project_adan_desc'),
     image: '/assets/projects/vercel/adan.webp',
     tech: ['Web', 'Multilingual'],
-    link: 'https://adan-eight.vercel.app/',
+    link: 'https://adan.wasya92.workers.dev/',
   },
   {
     id: 'softec-vision',
@@ -287,6 +287,19 @@ function isRetiredProject(project: Project): boolean {
   }
 }
 
+// Match older CMS rows even when they use a different slug and a retired host.
+const formerPortfolioHosts = new Map([
+  ['wordpress-woocommerce-mova.vercel.app', 'mova-motion-store'],
+  ['liman-hadha.vercel.app', 'liman-hadha'],
+  ['opti-jalal.vercel.app', 'jalal-opticare'],
+  ['bathline.vercel.app', 'bathline'],
+  ['ragadkindergarten.vercel.app', 'ragad-kindergarten'],
+  ['sybersecurity-course.vercel.app', 'cybersecurity-course'],
+  ['habeebfarah.vercel.app', 'habeeb-farah'],
+  ['adan-eight.vercel.app', 'adan-center'],
+  ['classflow-studio.vercel.app', 'classflow-studio'],
+]);
+
 function projectIdentityKeys(project: Project): string[] {
   const keys = [`id:${project.id}`];
   for (const href of [project.link, project.github]) {
@@ -294,6 +307,8 @@ function projectIdentityKeys(project: Project): string[] {
     try {
       const url = new URL(href);
       const hostname = url.hostname.toLowerCase().replace(/^www\./, '');
+      const formerProjectId = formerPortfolioHosts.get(hostname);
+      if (formerProjectId) keys.push(`id:${formerProjectId}`);
       const pathname = url.pathname.replace(/\/$/, '').replace(/\.git$/, '');
       keys.push(`url:${hostname}${pathname}`);
     } catch { /* Missing or invalid URLs must not hide an unrelated draft. */ }
