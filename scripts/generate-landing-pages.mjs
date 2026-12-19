@@ -15,7 +15,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { ARTICLES } from './blog-content.mjs';
-import { haifaCss, haifaHero, haifaProjects, haifaScript } from './haifa-portfolio.mjs';
+import { haifaCss, haifaHero, haifaProjects } from './haifa-portfolio.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const publicDir = resolve(__dirname, '..', 'public');
@@ -563,7 +563,7 @@ ${JSON.stringify(breadcrumbJsonLd(city, lang), null, 2)}
 ${JSON.stringify(faqJsonLd(city, lang), null, 2)}
   </script>
 
-  <style>${CSS}${showHaifaWork ? haifaCss : ''}</style>${showHaifaWork ? haifaScript : ''}
+  <style>${CSS}${showHaifaWork ? haifaCss : ''}</style>
 </head>
 <body>
   <header class="wrap">
