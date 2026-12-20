@@ -39,6 +39,27 @@ export const haifaProjects = `
       </div>
     </section>`;
 
+export const regionalPortfolioAr = `
+    <section class="wrap haifa-work" id="featured-work" aria-labelledby="featured-title">
+      <div class="haifa-work-heading">
+        <p class="haifa-kicker">من أعمالنا</p>
+        <h2 id="featured-title">ثلاثة مواقع بتصاميم مختلفة</h2>
+        <p>تصميم تفاعلي، متجر إلكتروني وموقع تعريفي. افتحوا أي مشروع لتشوفوا كيف يشتغل.</p>
+      </div>
+      <div class="haifa-work-grid">
+        ${projects.map((p, i) => `
+          <article class="haifa-project">
+            <img src="${media}/${p.slug}-card.webp" width="720" height="450" loading="lazy" decoding="async" alt="">
+            <div class="haifa-project-copy">
+              <div class="haifa-project-meta"><span>${['نموذج تصميم تفاعلي','متجر إلكتروني','موقع تعريفي'][i]}</span><span aria-hidden="true">0${i + 1}</span></div>
+              <h3><bdi>${p.name}</bdi></h3>
+              <p>${['تصميم مستوحى من المحيط، بحركة تفاعلية وتأثير ثلاثي الأبعاد.','متجر مبني على WooCommerce بكتالوج واضح وتصميم متحرّك.','موقع متعدد اللغات لروضة أطفال، بتصميم دافئ ومعلومات واضحة للأهالي.'][i]}</p>
+              <a href="${p.url}" target="_blank" rel="noopener noreferrer" aria-label="شاهدوا الموقع ${p.name}">شاهدوا الموقع <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>`).join('')}
+      </div>
+    </section>`;
+
 export const haifaCss = `
     .haifa-hero { display: grid; grid-template-columns: minmax(0, .83fr) minmax(0, 1.17fr); gap: clamp(24px, 4vw, 52px); align-items: center; text-align: start; padding: 40px 20px 30px; }
     .haifa-hero .lead { margin-inline: 0; margin-bottom: 24px; }
