@@ -15,7 +15,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { ARTICLES } from './blog-content.mjs';
-import { haifaCss, haifaHero, haifaProjects } from './haifa-portfolio.mjs';
+import { regionalLandings } from './regional-landings.mjs';
+import { haifaCss, haifaHero, haifaProjects, regionalPortfolioAr } from './haifa-portfolio.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const publicDir = resolve(__dirname, '..', 'public');
@@ -349,6 +350,7 @@ const cities = [
       ],
     },
   },
+  ...regionalLandings,
 ];
 
 // URL for a city page in a given language.
@@ -426,7 +428,7 @@ const businessJsonLd = (city, lang) => ({
   telephone: `+${WHATSAPP}`,
   priceRange: '$$',
   description: city[lang].lead,
-  areaServed: { '@type': 'City', name: city.en },
+  areaServed: { '@type': city.region ? 'Place' : 'City', name: city.en },
   address: {
     '@type': 'PostalAddress',
     addressLocality: 'Kfar Yasif',
@@ -506,15 +508,17 @@ const CSS = `
 
 const page = (city, lang) => {
   const s = T[lang];
-  const showHaifaWork = city.slug === 'web-design-haifa' && lang === 'he';
+  const isHaifaHero = city.slug === 'web-design-haifa' && lang === 'he';
+  const showFeaturedWork = isHaifaHero || city.region === true;
   const c = city[lang];
   const cityName = city.name[lang];
   const url = cityUrl(city, lang);
   const wa = waLink(city, lang);
   const otherLang = lang === 'ar' ? 'he' : 'ar';
   const heroPrefix = lang === 'ar' ? 'بناء مواقع في ' : 'בניית אתרים ב';
-  const title =
-    lang === 'ar'
+  const title = city.region
+    ? lang === 'ar' ? `تصميم مواقع في ${cityName} | واسيا` : `בניית אתרים ב${cityName} | Vasia`
+    : lang === 'ar'
       ? `بناء مواقع في ${cityName} | واسيا — مطوّر ومصمّم مواقع في الشمال`
       : `בניית אתרים ב${cityName} | וסיה — מפתח ובונה אתרים בצפון`;
   const desc = c.lead.slice(0, 155);
@@ -563,7 +567,7 @@ ${JSON.stringify(breadcrumbJsonLd(city, lang), null, 2)}
 ${JSON.stringify(faqJsonLd(city, lang), null, 2)}
   </script>
 
-  <style>${CSS}${showHaifaWork ? haifaCss : ''}</style>
+  <style>${CSS}${showFeaturedWork ? haifaCss : ''}</style>
 </head>
 <body>
   <header class="wrap">
@@ -577,18 +581,18 @@ ${JSON.stringify(faqJsonLd(city, lang), null, 2)}
   </header>
 
   <main>
-    <section class="hero wrap${showHaifaWork ? ' haifa-hero' : ''}">
-      ${showHaifaWork ? '<div>' : ''}<span class="badge">${esc(s.badge(cityName))}</span>
+    <section class="hero wrap${showFeaturedWork ? ' haifa-hero' : ''}">
+      ${showFeaturedWork ? '<div>' : ''}<span class="badge">${esc(city.badge?.[lang] ?? s.badge(cityName))}</span>
       <h1>${esc(heroPrefix)}<span class="grad">${esc(cityName)}</span></h1>
-      <p class="lead">${esc(showHaifaWork ? 'אתרים וחנויות לעסקים בחיפה ובצפון. עיצוב אישי, חוויית שימוש נוחה בנייד ודרך ברורה ללקוחות ליצור קשר.' : c.lead)}</p>
+      <p class="lead">${esc(isHaifaHero ? 'אתרים וחנויות לעסקים בחיפה ובצפון. עיצוב אישי, חוויית שימוש נוחה בנייד ודרך ברורה ללקוחות ליצור קשר.' : c.lead)}</p>
       <div class="cta-row">
         <a class="btn btn-primary" href="${wa}" target="_blank" rel="noopener">${esc(s.heroBtn)}</a>
-        <a class="btn btn-ghost" href="${showHaifaWork ? '#featured-work' : `${SITE}/projects`}">${esc(s.viewWork)}</a>
-      </div>${showHaifaWork ? `</div>
+        <a class="btn btn-ghost" href="${showFeaturedWork ? '#featured-work' : `${SITE}/projects`}">${esc(s.viewWork)}</a>
+      </div>${showFeaturedWork ? `</div>
       ${haifaHero}` : ''}
     </section>
-${showHaifaWork ? `
-    ${haifaProjects}
+${showFeaturedWork ? `
+    ${city.region && lang === 'ar' ? regionalPortfolioAr : haifaProjects}
 ` : ''}
     <section class="wrap">
       <h2>${esc(s.servicesTitle(cityName))}</h2>
@@ -630,7 +634,7 @@ ${showHaifaWork ? `
     <strong>${esc(AREA_COPY[lang].footer)}</strong>
     <div class="areas"><a href="${areaHubUrl(lang)}">${esc(AREA_COPY[lang].hub)} →</a></div>
     <div class="fine">
-      <span>${esc(s.credit)} <a href="${SITE}/" style="color:var(--purple-2)">${esc(s.toMain)}</a></span>
+      <span>${esc(city.region ? (lang === 'ar' ? '© 2026 واسيا — تصميم مواقع.' : '© 2026 Vasia — בניית אתרים.') : s.credit)} <a href="${SITE}/" style="color:var(--purple-2)">${esc(s.toMain)}</a></span>
       <span><a href="${wa}" target="_blank" rel="noopener">${esc(s.whatsapp)}</a> · <a href="${SITE}/about#contact">${esc(s.contact)}</a></span>
     </div>
   </footer>
